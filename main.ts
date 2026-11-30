@@ -5,11 +5,17 @@
 // Run it locally:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
-import { copyFileSync } from 'node:fs';
+import { copyFileSync, statSync } from 'node:fs';
 import { closeSync, fstatSync, openSync, readSync } from 'node:fs';
 import { join } from 'node:path';
 
-copyFileSync(new URL('./entry.png', import.meta.url), join(process.env.MAKEFUN_OUTPUT_DIR ?? '/output', 'entry.png'));
+const entrySource = new URL('./entry.png', import.meta.url);
+const entryDest = join(process.env.MAKEFUN_OUTPUT_DIR ?? '/output', 'entry.png');
+copyFileSync(entrySource, entryDest);
+
+// Say what landed: the destination's byte count, read back after the copy,
+// so a local run shows the copy itself worked, not only the gate limits.
+console.log(`entry.png: copied ${statSync(entryDest).size.toLocaleString('en-US')} bytes to ${entryDest}`);
 
 // The gate's limits (reference/gate.json): a whole PNG or JPEG of at most
 // 1 MiB and 1024 by 1024 pixels. This program copies entry.png either way,
